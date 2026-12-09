@@ -1,0 +1,65 @@
+/* Key Editor: 简体中文 */
+
+/* Menu */
+"menu.state.running" = "Key Editor：已开启";
+"menu.state.paused" = "Key Editor：已暂停";
+"menu.state.needsPermission" = "Key Editor：需要辅助功能权限";
+"menu.state.failed" = "Key Editor：无法监听键盘";
+"menu.pause" = "暂停";
+"menu.resume" = "继续";
+"menu.settings" = "按键设置…";
+"menu.accessibility.granted" = "辅助功能：已授权";
+"menu.accessibility.notGranted" = "辅助功能：未授权";
+"menu.setUp" = "设置辅助功能…";
+"menu.launchAtLogin" = "登录时启动";
+"menu.language" = "语言";
+"menu.language.system" = "跟随系统";
+"menu.version" = "版本";
+"menu.quit" = "退出";
+
+/* Keys */
+"key.leftShift" = "左 Shift";
+"key.rightShift" = "右 Shift";
+"key.leftControl" = "左 Control";
+"key.rightControl" = "右 Control";
+"key.leftOption" = "左 Option";
+"key.rightOption" = "右 Option";
+"key.leftCommand" = "左 Command";
+"key.rightCommand" = "右 Command";
+
+/* Actions */
+"action.toggle" = "切换中/英";
+"action.english" = "切到英文";
+"action.chinese" = "切到中文";
+
+/* Settings window */
+"settings.title" = "Key Editor 设置";
+"settings.keys.header" = "按键";
+"settings.keys.footer" = "单独按一下才算：按下再松开，中间没有按别的键。Shift+A 照常打出大写 A，按住 Shift 点按也照常选择文字。";
+"settings.keys.add" = "添加按键";
+"settings.keys.remove" = "删除";
+"settings.tap.header" = "单击";
+"settings.tap.label" = "按住不超过这个时长才算单击";
+"settings.tap.seconds" = "%.2f 秒";
+"settings.sources.header" = "输入法";
+"settings.sources.english" = "英文";
+"settings.sources.chinese" = "中文";
+"settings.sources.automatic" = "自动（%@）";
+"settings.sources.none" = "自动（未找到）";
+"settings.sources.missing" = "%@（未启用）";
+"settings.shortcut.on" = "切换时，App 会替你按一下系统快捷键 %@（选择上一个输入法）。";
+"settings.shortcut.off" = "系统快捷键“选择上一个输入法”已关闭，切到中文时可能偶尔不生效。可以在 系统设置 → 键盘 → 键盘快捷键 → 输入法 中打开。";
+"settings.paused" = "暂停 Key Editor";
+
+/* Welcome window */
+"welcome.title" = "欢迎使用 Key Editor";
+"welcome.subtitle.pending" = "只需一项权限，就能开始使用。";
+"welcome.subtitle.granted" = "一切就绪。它在菜单栏中运行。";
+"welcome.permission.name" = "辅助功能";
+"welcome.permission.detail" = "让 App 能察觉你单独按了一下 Shift，并替你按下系统的切换输入法快捷键。不会记录你打的任何内容，任何数据也不会离开你的 Mac。";
+"welcome.status.allowed" = "已允许";
+"welcome.status.notYet" = "尚未允许";
+"welcome.steps.pending" = "然后在任何地方单独按一下 Shift，就能在中文和英文之间切换。随时可以从菜单栏的 ⇧ 图标暂停或退出。";
+"welcome.steps.granted" = "单独按一下 Shift 就能切换中英文，拼音里还没上屏的字母会作为英文上屏。点按菜单栏里的 ⇧ 图标，可以更改按键、暂停、开启“登录时启动”或退出。";
+"welcome.button.settings" = "打开辅助功能设置";
+"welcome.button.done" = "完成";

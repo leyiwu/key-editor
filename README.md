@@ -1,0 +1,85 @@
+<img src="Support/icon.png" width="96" alt="App icon">
+
+**English** | [简体中文](README.zh-CN.md)
+
+# Key Editor
+
+A small Mac menu-bar app: **tap Shift on its own to switch between Chinese and English**, the
+way Windows does it.
+
+Coming from Windows, switching input languages with Control-Space feels clumsy. With Key Editor:
+
+- Tap Shift (either one) on its own to switch between Chinese and English.
+- Letters you typed in Pinyin that are still waiting to be converted go out as English, and you
+  are switched to English. Typed "hello" in Chinese mode? Tap Shift and you get "hello".
+- Shift+letter still types a capital, Shift-click still selects, and holding Shift while you
+  think, then letting go, does not switch.
+- In the ⇧ menu-bar icon → **Key Settings…** you choose the key (left or right Shift, Control,
+  Option or Command), what it does (switch Chinese/English, switch to English, switch to
+  Chinese), how short a tap must be, and which two input sources to switch between.
+- Free and open source. No network access, and it never records what you type.
+
+Needs macOS 14 or later. Developed on macOS 26.
+
+## Build from source
+
+Requires the Swift 6 toolchain (Xcode or the Command Line Tools).
+
+    ./scripts/build-app.sh
+    open "build/Key Editor.app"
+
+If your keychain has Close in Mission Control's local signing identity
+(`CloseInMissionControl Local Signing`), builds are signed with it and keep the Accessibility
+grant across rebuilds.
+
+## First launch
+
+A welcome window asks for one permission, **Accessibility**. The app needs it to notice a Shift
+pressed on its own and to press macOS's own input-source shortcut for you. The window shows
+**Allowed** as soon as you switch it on.
+
+To switch, the app presses **Select the previous input source** from System Settings →
+Keyboard → Keyboard Shortcuts → Input Sources (Control-Space by default). Keep it turned on;
+the settings window shows its state.
+
+## Using it
+
+- Tap Shift on its own, anywhere.
+- Click the ⇧ icon in the menu bar to **Pause**, open **Key Settings…**, turn on **Launch at
+  Login**, change the **Language**, or **Quit**.
+- While paused, the keyboard is not watched at all.
+
+## Good to know
+
+- **Third-party input methods** such as Sogou, WeChat Input or Squirrel already switch with
+  Shift. Using both switches twice: remove the Shift rows in Key Settings, or pause Key Editor.
+- **Password fields**: macOS hides keystrokes from all apps there, so Shift does nothing
+  (password fields only take English anyway).
+- **Three or more input sources**: the app tries the system shortcut first and, if that lands
+  somewhere else, selects the target directly.
+- **Privacy**: the app only looks at modifier keys going down and up and at whether anything
+  else happened in between. It never records which keys you press. Its log,
+  `~/Library/Logs/KeyEditor/app.log`, says which key was tapped and which input source it
+  switched from and to, and never leaves your Mac.
+
+## Uninstall
+
+1. Click the ⇧ icon in the menu bar. If **Launch at Login** is ticked, untick it. Then choose
+   **Quit**.
+2. Delete the app.
+3. Remove its permission: System Settings → Privacy & Security → Accessibility, select it, and
+   click **−**. Or in Terminal:
+
+       tccutil reset Accessibility org.keyeditor.app
+
+4. Delete the log folder `~/Library/Logs/KeyEditor` and the preferences file
+   `~/Library/Preferences/org.keyeditor.app.plist`.
+
+## For developers
+
+How it works, the macOS behaviour it was measured against, and diagnostics are in
+[DEVELOPING.md](DEVELOPING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

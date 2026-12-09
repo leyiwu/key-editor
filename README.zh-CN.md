@@ -1,0 +1,63 @@
+<img src="Support/icon.png" width="96" alt="应用图标">
+
+[English](README.md) | **简体中文**
+
+# Key Editor
+
+一个 Mac 菜单栏小工具：**单独按一下 Shift，就在中文和英文之间切换**，和 Windows 上的习惯一样。
+
+从 Windows 换到 Mac，最不习惯的就是切换中英文要按 Control+空格。用了 Key Editor：
+
+- 单独按一下 Shift（左右都行），就切换中/英。
+- 拼音里打了还没上屏的字母，按一下 Shift 会作为英文原样上屏，同时切到英文。在中文状态下打了 hello，按 Shift 得到的就是 hello。
+- Shift+字母照常打大写，按住 Shift 点按照常选择文字，按住 Shift 犹豫一下再松开也不会切换。
+- 菜单栏 ⇧ 图标 → **按键设置…** 里可以改：用哪个键（左/右 Shift、Control、Option、Command）、做什么（切换中/英、只切到英文、只切到中文）、按多短才算单击，以及在哪两个输入法之间切。
+- 免费开源。不联网，也不记录你打的内容。
+
+需要 macOS 14 或更高版本，在 macOS 26 上开发。
+
+## 从源码构建
+
+需要 Swift 6 工具链（Xcode 或命令行工具）。
+
+    ./scripts/build-app.sh
+    open "build/Key Editor.app"
+
+如果钥匙串里有 Close in Mission Control 的本地签名证书（`CloseInMissionControl Local Signing`），构建时会用它签名，重新编译后不用重新授权。
+
+## 第一次打开
+
+欢迎窗口会请求一项权限：**辅助功能**。App 需要它来察觉你单独按了一下 Shift，并替你按下系统自己的切换输入法快捷键。打开开关后，窗口会自动显示“已允许”。
+
+App 切换输入法时，按的是系统设置 → 键盘 → 键盘快捷键 → 输入法 里的 **“选择上一个输入法”**（默认是 Control+空格）。请保持它开着，设置窗口里也会显示它的状态。
+
+## 使用
+
+- 在任何地方单独按一下 Shift。
+- 点按菜单栏的 ⇧ 图标，可以 **暂停**、打开 **按键设置…**、开启 **登录时启动**、更改 **语言** 或 **退出**。
+- 暂停时完全不监听键盘。
+
+## 需要知道的
+
+- **第三方输入法**：搜狗、微信输入法、鼠须管等自带 Shift 切换。如果同时用，会切两次。这时在按键设置里删掉 Shift 那两行，或者暂停 Key Editor。
+- **密码框**：macOS 在密码框里会屏蔽按键监听，Shift 在这里不起作用（密码框本来也只能输入英文）。
+- **三个以上输入法**：App 会先试系统快捷键，如果到的不是目标输入法，再直接选中目标。
+- **隐私**：App 只看修饰键的按下和松开，以及“中间是否按了别的键”，从不记录按了什么。日志在 `~/Library/Logs/KeyEditor/app.log`，只写单击了哪个键、从哪个输入法切到哪个，不会离开你的 Mac。
+
+## 卸载
+
+1. 点按菜单栏 ⇧ 图标。如果勾选了 **登录时启动**，先取消勾选，再选 **退出**。
+2. 删除 App。
+3. 去掉权限：系统设置 → 隐私与安全性 → 辅助功能，选中它，点 **−**。或者在终端里运行：
+
+       tccutil reset Accessibility org.keyeditor.app
+
+4. 删除日志文件夹 `~/Library/Logs/KeyEditor` 和偏好设置文件 `~/Library/Preferences/org.keyeditor.app.plist`。
+
+## 开发者
+
+工作原理、实测过的系统行为和调试方法见 [DEVELOPING.md](DEVELOPING.md)。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。
