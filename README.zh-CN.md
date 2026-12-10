@@ -16,18 +16,28 @@
 
 需要 macOS 14 或更高版本，在 macOS 26 上开发。
 
-## 从源码构建
+## 安装
 
-需要 Swift 6 工具链（Xcode 或命令行工具）。
+**用 Homebrew**
 
-    ./scripts/build-app.sh
-    open "build/Key Editor.app"
+    brew trust --tap leyiwu/tap   # Homebrew 会要求你信任第三方仓库，只需一次
+    brew install --cask leyiwu/tap/key-editor
 
-如果钥匙串里有 Close in Mission Control 的本地签名证书（`CloseInMissionControl Local Signing`），构建时会用它签名，重新编译后不用重新授权。
+**或者下载**
 
-## 第一次打开
+1. 从[最新发布页](https://github.com/leyiwu/key-editor/releases/latest)下载 `.dmg`。
+2. 打开它，把 **Key Editor** 拖到旁边的“应用程序”文件夹里。
 
-欢迎窗口会请求一项权限：**辅助功能**。App 需要它来察觉你单独按了一下 Shift，并替你按下系统自己的切换输入法快捷键。打开开关后，窗口会自动显示“已允许”。
+**第一次打开**
+
+macOS 第一次不会让你打开这个 App。你会看到一个提示，标题是 **“Key Editor”未打开**（英文系统里是 “Not Opened”），原因是这个 App 没有经过 Apple 公证（公证需要开发者每年付费）。可以放心继续：
+
+1. 点 **完成**（Done），不要点“移到废纸篓”。
+2. 打开 系统设置 → 隐私与安全性，滚动到下面，点 **仍要打开**（Open Anyway）。
+
+（也可以在终端里运行：`xattr -dr com.apple.quarantine "/Applications/Key Editor.app"`）
+
+之后会出现一个欢迎窗口，请你允许一项权限：**辅助功能**。App 需要它来察觉你单独按了一下 Shift，并替你按下系统自己的切换输入法快捷键。打开开关后，窗口会立刻显示 **已允许**。
 
 App 切换输入法时，按的是系统设置 → 键盘 → 键盘快捷键 → 输入法 里的 **“选择上一个输入法”**（默认是 Control+空格）。请保持它开着，设置窗口里也会显示它的状态。
 
@@ -48,16 +58,19 @@ App 切换输入法时，按的是系统设置 → 键盘 → 键盘快捷键 �
 ## 卸载
 
 1. 点按菜单栏 ⇧ 图标，或者再打开一次 Key Editor，用它的 **按键设置** 窗口。如果开着 **登录时启动**，先关掉，再选 **退出**。
-2. 删除 App。
+2. 删除 App。可以把 **Key Editor** 从“应用程序”拖进废纸篓；如果是用 Homebrew 安装的：
+
+       brew uninstall --cask --zap key-editor
+
 3. 去掉权限：系统设置 → 隐私与安全性 → 辅助功能，选中它，点 **−**。或者在终端里运行：
 
        tccutil reset Accessibility org.keyeditor.app
 
-4. 删除日志文件夹 `~/Library/Logs/KeyEditor` 和偏好设置文件 `~/Library/Preferences/org.keyeditor.app.plist`。
+4. 如果没有用 `--zap`，再删除日志文件夹 `~/Library/Logs/KeyEditor` 和偏好设置文件 `~/Library/Preferences/org.keyeditor.app.plist`。
 
 ## 开发者
 
-工作原理、实测过的系统行为和调试方法见 [DEVELOPING.md](DEVELOPING.md)。
+从源码构建、工作原理、实测过的系统行为和调试方法见 [DEVELOPING.md](DEVELOPING.md)。
 
 ## 许可
 

@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let loginItem = NSMenuItem(title: "", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private let languageItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let versionItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let notesItem = NSMenuItem(title: "", action: #selector(openReleaseNotes), keyEquivalent: "")
     /// Not wired straight to `terminate:`: macOS puts an icon on menu items with standard
     /// actions, and Quit would be the only row with one.
     private let quitItem = NSMenuItem(title: "", action: #selector(quit), keyEquivalent: "q")
@@ -193,6 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         versionItem.isEnabled = false
         menu.addItem(versionItem)
+        menu.addItem(notesItem)
         menu.addItem(.separator())
         menu.addItem(quitItem)
         for item in menu.items + debug.items + languageChoices {
@@ -232,6 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .font: NSFont.menuFont(ofSize: 11),
             .foregroundColor: NSColor.secondaryLabelColor,
         ])
+        notesItem.title = tr("menu.releaseNotes", "Release Notes…")
         quitItem.title = tr("menu.quit", "Quit")
     }
 
@@ -265,6 +268,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         launchAtLogin.refresh()
     }
+
+    @objc private func openReleaseNotes() { NSWorkspace.shared.open(version.releaseNotesURL) }
 
     @objc private func writeSourcesToLog() { logInputSources() }
 

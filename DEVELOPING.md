@@ -77,6 +77,16 @@ Launch flags: `--welcome` forces the welcome window. `--snapshot <folder>` draws
 and welcome windows into PNG files without showing anything, watching the keyboard or asking
 for permission, then quits. Add `-AppleLanguages "(zh-Hans)"` to check the Chinese text.
 
+## Releasing
+
+1. Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Support/Info.plist`.
+2. `./scripts/release.sh` runs the tests and builds a universal app, then writes
+   `build/Key-Editor-<version>.dmg` (for people) and `.zip` (for Homebrew).
+3. Push, then create a GitHub release with both files and their SHA-256 checksums.
+4. In the `leyiwu/homebrew-tap` repository, update `version` and `sha256` in
+   `Casks/key-editor.rb` to the zip's, and keep its `zap trash` list in step with what the app
+   writes: the log folder and `~/Library/Preferences/org.keyeditor.app.plist`.
+
 ## Translations
 
 User-facing text goes through `tr(key, english)` in `Strings.swift`. Other languages are

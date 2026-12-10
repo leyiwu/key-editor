@@ -41,6 +41,13 @@ import Testing
         #expect(VersionInfo(infoDictionary: nil).menuTitle() == "Version unknown · dev")
     }
 
+    @Test func releaseNotesPointAtTheTagOrTheList() {
+        #expect(VersionInfo(infoDictionary: release).releaseNotesURL.absoluteString
+            == "https://github.com/leyiwu/key-editor/releases/tag/v0.1.5")
+        #expect(VersionInfo(infoDictionary: development).releaseNotesURL.absoluteString
+            == "https://github.com/leyiwu/key-editor/releases")
+    }
+
     @Test func logLineHasTheBuildNumberAndKind() {
         #expect(VersionInfo(infoDictionary: release).logSummary == "0.1.5 (build 6, release)")
         #expect(VersionInfo(infoDictionary: development).logSummary == "0.1.5 (build 6, development, commit 2969ed0+)")

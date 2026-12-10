@@ -40,4 +40,10 @@ public struct VersionInfo: Equatable, Sendable {
         let kind = isDevelopmentBuild ? "development" : "release"
         return "\(version) (build \(build), \(kind)\(commit.map { ", commit \($0)" } ?? ""))"
     }
+
+    /// A release's own notes; a development build has no tag of its own, so the list.
+    public var releaseNotesURL: URL {
+        let base = "https://github.com/leyiwu/key-editor/releases"
+        return URL(string: isDevelopmentBuild ? base : "\(base)/tag/v\(version)")!
+    }
 }

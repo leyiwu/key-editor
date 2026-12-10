@@ -21,22 +21,33 @@ Coming from Windows, switching input languages with Control-Space feels clumsy. 
 
 Needs macOS 14 or later. Developed on macOS 26.
 
-## Build from source
+## Install
 
-Requires the Swift 6 toolchain (Xcode or the Command Line Tools).
+**With Homebrew**
 
-    ./scripts/build-app.sh
-    open "build/Key Editor.app"
+    brew trust --tap leyiwu/tap   # Homebrew asks you to trust third-party taps once
+    brew install --cask leyiwu/tap/key-editor
 
-If your keychain has Close in Mission Control's local signing identity
-(`CloseInMissionControl Local Signing`), builds are signed with it and keep the Accessibility
-grant across rebuilds.
+**Or download it**
 
-## First launch
+1. Download the `.dmg` from the
+   [latest release](https://github.com/leyiwu/key-editor/releases/latest).
+2. Open it and drag **Key Editor** onto the Applications folder next to it.
 
-A welcome window asks for one permission, **Accessibility**. The app needs it to notice a Shift
-pressed on its own and to press macOS's own input-source shortcut for you. The window shows
-**Allowed** as soon as you switch it on.
+**First launch**
+
+macOS will not open the app the first time. You will see **"Key Editor" Not Opened**, because
+the app is not notarized by Apple (that costs a yearly fee for developers). It is safe to
+continue:
+
+1. Click **Done**, not Move to Trash.
+2. Open System Settings → Privacy & Security, scroll down, and click **Open Anyway**.
+
+(Or, in Terminal: `xattr -dr com.apple.quarantine "/Applications/Key Editor.app"`)
+
+A welcome window then asks for one permission, **Accessibility**. The app needs it to notice a
+Shift pressed on its own and to press macOS's own input-source shortcut for you. The window
+shows **Allowed** as soon as you switch it on.
 
 To switch, the app presses **Select the previous input source** from System Settings →
 Keyboard → Keyboard Shortcuts → Input Sources (Control-Space by default). Keep it turned on;
@@ -71,19 +82,23 @@ the settings window shows its state.
 
 1. Click the ⇧ icon in the menu bar, or open Key Editor again for its **Key Settings** window.
    If **Launch at Login** is on, turn it off. Then choose **Quit**.
-2. Delete the app.
+2. Delete the app. Either drag **Key Editor** from Applications to the Trash, or, if you
+   installed it with Homebrew:
+
+       brew uninstall --cask --zap key-editor
+
 3. Remove its permission: System Settings → Privacy & Security → Accessibility, select it, and
    click **−**. Or in Terminal:
 
        tccutil reset Accessibility org.keyeditor.app
 
-4. Delete the log folder `~/Library/Logs/KeyEditor` and the preferences file
-   `~/Library/Preferences/org.keyeditor.app.plist`.
+4. If you did not use `--zap`, also delete the log folder `~/Library/Logs/KeyEditor` and the
+   preferences file `~/Library/Preferences/org.keyeditor.app.plist`.
 
 ## For developers
 
-How it works, the macOS behaviour it was measured against, and diagnostics are in
-[DEVELOPING.md](DEVELOPING.md).
+Building from source, how it works, the macOS behaviour it was measured against, and
+diagnostics are in [DEVELOPING.md](DEVELOPING.md).
 
 ## License
 
