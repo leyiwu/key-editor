@@ -47,6 +47,11 @@ the settings window shows its state.
 - Tap Shift on its own, anywhere.
 - Click the ⇧ icon in the menu bar to **Pause**, open **Key Settings…**, turn on **Launch at
   Login**, change the **Language**, or **Quit**.
+- Can't see the ⇧ icon? On a MacBook with a notch, the menu bar only has room to the right of
+  the camera, and macOS hides the icons that do not fit, newest first. Open Key Editor again
+  (from Applications or Spotlight): **Key Settings** opens, and it has **Launch at Login**,
+  **Pause** and **Quit** too. To bring the icon back, make room: hold ⌘ and drag a system icon
+  you do not need out of the menu bar.
 - While paused, the keyboard is not watched at all.
 
 ## Good to know
@@ -64,8 +69,8 @@ the settings window shows its state.
 
 ## Uninstall
 
-1. Click the ⇧ icon in the menu bar. If **Launch at Login** is ticked, untick it. Then choose
-   **Quit**.
+1. Click the ⇧ icon in the menu bar, or open Key Editor again for its **Key Settings** window.
+   If **Launch at Login** is on, turn it off. Then choose **Quit**.
 2. Delete the app.
 3. Remove its permission: System Settings → Privacy & Security → Accessibility, select it, and
    click **−**. Or in Terminal:

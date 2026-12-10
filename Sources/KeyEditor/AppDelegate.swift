@@ -3,11 +3,12 @@ import KeyEditorCore
 import ServiceManagement
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let permission = Permission()
     private let store = SettingsStore()
+    private let launchAtLogin = LaunchAtLogin()
     private lazy var engine = Engine(store: store)
-    private lazy var settingsWindow = SettingsWindow(store: store)
+    private lazy var settingsWindow = SettingsWindow(store: store, launchAtLogin: launchAtLogin)
     private var welcomeWindow: WelcomeWindow?
     /// Made on first use and made again when the language changes, since its text is set
     /// when it is built.
@@ -36,7 +37,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if let folder = Snapshot.requestedFolder {
-            Snapshot.write(to: folder, store: store, permission: permission) // quits when done
+            Snapshot.write(to: folder, store: store, launchAtLogin: launchAtLogin, permission: permission) // quits when done
+            return
+        }
+        if let running = OneCopy.other() {
+            OneCopy.handOver(to: running) // quits
             return
         }
         menu = buildMenu()
@@ -45,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.onChange = { [weak self] in self?.settingsChanged() }
         engine.onStateChange = { [weak self] in self?.refreshMenu() }
         permission.onChange = { [weak self] granted in self?.permissionChanged(granted) }
+        launchAtLogin.onChange = { [weak self] in self?.refreshMenu() }
         engine.update(permitted: permission.isGranted)
         permission.startWatching()
         observeSystemEvents()
@@ -61,8 +67,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Opening the app again while it is running (Finder, Spotlight, Launchpad).
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if permission.isGranted { settingsWindow.show() } else { presentWelcome() }
+        showMainWindow()
         return false
+    }
+
+    /// Key Settings, or the welcome window while the permission is missing. Shown when the app
+    /// is opened again or a second copy hands over, which is also the way in when the menu-bar
+    /// icon is hidden.
+    private func showMainWindow() {
+        if permission.isGranted { settingsWindow.show() } else { presentWelcome() }
     }
 
     private func makeStatusItem() {
@@ -109,6 +122,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Log.write("system: Mac woke")
             MainActor.assumeIsolated { self?.engine.recheck() }
         }
+        DistributedNotificationCenter.default().addObserver(
+            forName: OneCopy.showWindow, object: nil, queue: .main
+        ) { [weak self] _ in
+            Log.write("a second copy was opened; showing this one's window")
+            MainActor.assumeIsolated { self?.showMainWindow() }
+        }
     }
 
     /// Which sources and shortcut the app sees. Names and identifiers only.
@@ -136,6 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func buildMenu() -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
+        menu.delegate = self
         stateItem.isEnabled = false
         menu.addItem(stateItem)
         menu.addItem(pauseItem)
@@ -200,7 +220,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         grantItem.isHidden = granted
         grantItem.title = tr("menu.setUp", "Set Up Accessibility…")
         loginItem.title = tr("menu.launchAtLogin", "Launch at Login")
-        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        loginItem.state = launchAtLogin.isOn ? .on : .off
         languageItem.title = tr("menu.language", "Language")
         languageChoices.first?.title = tr("menu.language.system", "Follow System")
         let chosen = LanguageChoice.current ?? ""
@@ -238,17 +258,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Off until the user turns it on; macOS lists it under System Settings → General → Login Items.
     @objc private func toggleLaunchAtLogin() {
-        do {
-            if SMAppService.mainApp.status == .enabled {
-                try SMAppService.mainApp.unregister()
-            } else {
-                try SMAppService.mainApp.register()
-            }
-        } catch {
-            Log.write("launch at login change failed: \(error.localizedDescription)")
-            NSSound.beep()
-        }
-        refreshMenu()
+        launchAtLogin.isOn.toggle()
+    }
+
+    /// Launch at Login can also be changed in System Settings, so it is read again each time.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        launchAtLogin.refresh()
     }
 
     @objc private func writeSourcesToLog() { logInputSources() }

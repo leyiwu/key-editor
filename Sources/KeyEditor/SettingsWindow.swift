@@ -5,18 +5,21 @@ import SwiftUI
 /// The key editor: which keys do what, how short a tap is, and which two input sources.
 @MainActor
 final class SettingsWindow {
-    static let size = NSSize(width: 560, height: 600)
+    static let size = NSSize(width: 560, height: 720)
     private let store: SettingsStore
+    private let launchAtLogin: LaunchAtLogin
     private var window: NSWindow?
 
-    init(store: SettingsStore) {
+    init(store: SettingsStore, launchAtLogin: LaunchAtLogin) {
         self.store = store
+        self.launchAtLogin = launchAtLogin
     }
 
     var isVisible: Bool { window?.isVisible ?? false }
 
     func show() {
         store.refreshSystemState()
+        launchAtLogin.refresh()
         let window = self.window ?? makeWindow()
         self.window = window
         NSApp.activate(ignoringOtherApps: true)
@@ -37,7 +40,7 @@ final class SettingsWindow {
             styleMask: [.titled, .closable], backing: .buffered, defer: false
         )
         window.title = tr("settings.title", "Key Editor Settings")
-        window.contentView = NSHostingView(rootView: SettingsView(store: store))
+        window.contentView = NSHostingView(rootView: SettingsView(store: store, launchAtLogin: launchAtLogin))
         window.isReleasedWhenClosed = false
         // Appear on the Space the user is looking at, including a full-screen app's Space.
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
@@ -48,6 +51,7 @@ final class SettingsWindow {
 
 struct SettingsView: View {
     @ObservedObject var store: SettingsStore
+    @ObservedObject var launchAtLogin: LaunchAtLogin
 
     var body: some View {
         Form {
@@ -92,8 +96,22 @@ struct SettingsView: View {
                 shortcutNote
             }
 
+            // Everything people need from the menu is here too: on a MacBook with a notch, macOS
+            // hides menu-bar icons that do not fit, and opening the app again shows this window.
             Section {
+                Toggle(tr("settings.launchAtLogin", "Launch at Login"), isOn: $launchAtLogin.isOn)
                 Toggle(tr("settings.paused", "Pause Key Editor"), isOn: $store.settings.isPaused)
+                HStack {
+                    Spacer()
+                    Button(tr("settings.quit", "Quit Key Editor")) { NSApp.terminate(nil) }
+                }
+            } header: {
+                Text(tr("settings.general.header", "General"))
+            } footer: {
+                note(tr("settings.general.footer",
+                        "Key Editor's ⇧ icon is in the menu bar. On a MacBook with a notch, macOS hides "
+                        + "menu-bar icons that do not fit; open Key Editor again, from Applications or "
+                        + "Spotlight, to come back to this window."))
             }
         }
         .formStyle(.grouped)

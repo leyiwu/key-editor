@@ -18,6 +18,14 @@ see the [README](README.md).
    carry a marker, so its own tap ignores them.
 5. Letters waiting in Pinyin's composition need nothing extra: Pinyin types them out as they
    are when it is switched away from.
+6. Only one copy runs at a time (`OneCopy`). A second copy, say one in `build/` while the one in
+   Applications runs, posts the distributed notification `org.keyeditor.app.showWindow`, which
+   makes the running copy show its window, and quits. Two copies would each switch on every
+   tap and undo each other. `--snapshot` runs are not affected.
+7. On a MacBook with a notch, macOS hides menu-bar icons that do not fit, newest first. So the
+   settings window also has Launch at Login, Pause and Quit, and opening the app again shows
+   it. On macOS 26, `CGWindowListCopyWindowInfo` reports every menu-bar icon as owned by
+   Control Center, so whether the icon is showing cannot be checked from outside the app.
 
 ## Measured macOS behaviour
 
@@ -89,6 +97,8 @@ The app appends to `~/Library/Logs/KeyEditor/app.log`. It never logs what is typ
   Keyboard Entry) macOS hides key presses but not modifiers, so Shift+letter would look like a
   lone Shift. Taps are ignored while `IsSecureEventInputEnabled()` is true.
 - `event tap was switched off by macOS; turned it back on`.
+- `launch: another copy is already running (…)`, from a second copy that handed over and quit,
+  and `a second copy was opened; showing this one's window` from the running copy.
 
 What is stored: the settings (JSON under `settings`) and the language choice, in
 `~/Library/Preferences/org.keyeditor.app.plist`.

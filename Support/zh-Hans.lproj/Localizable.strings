@@ -50,6 +50,10 @@
 "settings.shortcut.on" = "切换时，App 会替你按一下系统快捷键 %@（选择上一个输入法）。";
 "settings.shortcut.off" = "系统快捷键“选择上一个输入法”已关闭，切到中文时可能偶尔不生效。可以在 系统设置 → 键盘 → 键盘快捷键 → 输入法 中打开。";
 "settings.paused" = "暂停 Key Editor";
+"settings.general.header" = "通用";
+"settings.launchAtLogin" = "登录时启动";
+"settings.quit" = "退出 Key Editor";
+"settings.general.footer" = "Key Editor 的 ⇧ 图标在菜单栏里。在有刘海的 MacBook 上，菜单栏放不下的图标会被 macOS 藏起来；这时从“应用程序”或聚焦搜索再打开一次 Key Editor，就会回到这个窗口。";
 
 /* Welcome window */
 "welcome.title" = "欢迎使用 Key Editor";

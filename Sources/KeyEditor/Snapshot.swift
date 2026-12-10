@@ -12,9 +12,9 @@ enum Snapshot {
         return URL(fileURLWithPath: arguments[index + 1])
     }
 
-    static func write(to folder: URL, store: SettingsStore, permission: Permission) {
+    static func write(to folder: URL, store: SettingsStore, launchAtLogin: LaunchAtLogin, permission: Permission) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let settings = NSHostingView(rootView: SettingsView(store: store))
+        let settings = NSHostingView(rootView: SettingsView(store: store, launchAtLogin: launchAtLogin))
         settings.frame = NSRect(origin: .zero, size: SettingsWindow.size)
         // Never ordered front: the window only gives the view a place to draw.
         let offscreen = NSWindow(contentRect: settings.frame, styleMask: [.titled], backing: .buffered, defer: false)
