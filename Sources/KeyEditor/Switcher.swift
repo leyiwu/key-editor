@@ -2,9 +2,9 @@ import AppKit
 import KeyEditorCore
 
 /// Switches the input source the way a person would: by pressing macOS's own "Select the
-/// previous input source" shortcut (⌃Space unless changed). Selecting a Chinese input method
-/// directly from another app changes the menu bar but often not the app being typed in (see
-/// DEVELOPING.md); the shortcut takes macOS's normal path.
+/// previous input source" shortcut (⌃Space unless changed). Selecting a Chinese, Japanese,
+/// Korean or Vietnamese input method directly from another app changes the menu bar but often
+/// not the app being typed in (see DEVELOPING.md); the shortcut takes macOS's normal path.
 ///
 /// Letters still waiting in Pinyin's composition need nothing extra: when Pinyin is switched
 /// away from, it types them out as they are ("hello" stays "hello").
@@ -35,21 +35,21 @@ final class Switcher: NSObject {
     func perform(_ action: SwitchAction, trigger: ModifierKey, settings: Settings) {
         let sources = InputSources.enabled()
         guard let english = SourcePicker.english(in: sources, preferred: settings.englishSourceID),
-              let chinese = SourcePicker.chinese(in: sources, preferred: settings.chineseSourceID) else {
+              let second = SourcePicker.second(in: sources, settings: settings) else {
             Log.write("tap \(trigger.rawValue): missing an input source; enabled: \(sources.map(\.id))")
             NSSound.beep()
             return
         }
         let current = InputSources.currentID()
-        guard let targetID = SourcePicker.target(for: action, current: current, english: english.id, chinese: chinese.id),
+        guard let targetID = SourcePicker.target(for: action, current: current, english: english.id, second: second.id),
               let target = sources.first(where: { $0.id == targetID }) else {
-            Log.write("tap \(trigger.rawValue) → \(action.rawValue): already on \(current ?? "?")")
+            Log.write("tap \(trigger.rawValue) → \(action.logName): already on \(current ?? "?")")
             return
         }
         let shortcut = SystemShortcuts.selectPrevious()
         let attempt = Attempt(
             target: target, english: english.id, shortcut: shortcut,
-            summary: "tap \(trigger.rawValue) → \(action.rawValue): \(current ?? "?") → \(target.id)"
+            summary: "tap \(trigger.rawValue) → \(action.logName): \(current ?? "?") → \(target.id)"
         )
         // The shortcut goes to the previous source. Use it unless that is known to be another one
         // (only possible with three or more sources).

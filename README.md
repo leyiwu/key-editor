@@ -4,19 +4,20 @@
 
 # Key Editor
 
-A small Mac menu-bar app: **tap Shift on its own to switch between Chinese and English**, the
-way Windows does it.
+A small Mac menu-bar app: **tap Shift on its own to switch between English and your second
+language**, the way Windows does it. It was made for Chinese; Japanese, Korean, Russian and
+others should work too (see [Other languages](#other-languages)).
 
 Coming from Windows, switching input languages with Control-Space feels clumsy. With Key Editor:
 
-- Tap Shift (either one) on its own to switch between Chinese and English.
+- Tap Shift (either one) on its own to switch between English and your second language.
 - Letters you typed in Pinyin that are still waiting to be converted go out as English, and you
   are switched to English. Typed "hello" in Chinese mode? Tap Shift and you get "hello".
 - Shift+letter still types a capital, Shift-click still selects, and holding Shift while you
   think, then letting go, does not switch.
 - In the ⇧ menu-bar icon → **Key Settings…** you choose the key (left or right Shift, Control,
-  Option or Command), what it does (switch Chinese/English, switch to English, switch to
-  Chinese), how short a tap must be, and which two input sources to switch between.
+  Option or Command), what it does (switch both ways, only to English, or only to your second
+  language), how short a tap must be, and which two input sources to switch between.
 - Free and open source. No network access, and it never records what you type.
 
 Needs macOS 14 or later. Developed on macOS 26.
@@ -64,6 +65,20 @@ the settings window shows its state.
   **Pause** and **Quit** too. To bring the icon back, make room: hold ⌘ and drag a system icon
   you do not need out of the menu bar.
 - While paused, the keyboard is not watched at all.
+
+## Other languages
+
+Key Editor picks your second language by itself: an input method first (Chinese, Japanese,
+Korean, Vietnamese, Hindi…), then a keyboard layout for another alphabet (Russian, Ukrainian,
+Greek, Hebrew, Arabic, Thai…). If you have several, the order in System Settings → General →
+Language & Region decides. To use another one, choose it in **Key Settings…**. The actions use
+its name, as in "Switch Japanese/English".
+
+So far only Pinyin – Simplified with the Canadian layout has been tested by hand. Other
+languages should switch the same way, but what happens to text still waiting to be converted
+is up to their input method: with Japanese, expect kana rather than the letters you typed. If
+something does not work with your language, please
+[open an issue](https://github.com/leyiwu/key-editor/issues).
 
 ## Good to know
 

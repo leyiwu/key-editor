@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// when it is built.
     private var welcome: WelcomeWindow {
         if let existing = welcomeWindow { return existing }
-        let created = WelcomeWindow(permission: permission)
+        let created = WelcomeWindow(permission: permission, store: store)
         welcomeWindow = created
         return created
     }

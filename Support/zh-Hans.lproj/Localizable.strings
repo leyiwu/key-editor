@@ -28,10 +28,16 @@
 "key.leftCommand" = "左 Command";
 "key.rightCommand" = "右 Command";
 
-/* Actions */
-"action.toggle" = "切换中/英";
+/* The second language, named by macOS ("中文", "日语", "俄语"…) in the language this code
+   gives. Do not translate the code. */
+"language.code" = "zh-Hans";
+"language.second" = "第二语言";
+"language.second.sentence" = "第二语言";
+
+/* Actions. %@ is the second language. */
+"action.toggle" = "切换%@/英文";
 "action.english" = "切到英文";
-"action.chinese" = "切到中文";
+"action.second" = "切到%@";
 
 /* Settings window */
 "settings.title" = "Key Editor 设置";
@@ -44,12 +50,12 @@
 "settings.tap.seconds" = "%.2f 秒";
 "settings.sources.header" = "输入法";
 "settings.sources.english" = "英文";
-"settings.sources.chinese" = "中文";
 "settings.sources.automatic" = "自动（%@）";
 "settings.sources.none" = "自动（未找到）";
 "settings.sources.missing" = "%@（未启用）";
+"settings.sources.add" = "没有找到第二语言。可以在 系统设置 → 键盘 → 文字输入 里添加输入法。";
 "settings.shortcut.on" = "切换时，App 会替你按一下系统快捷键 %@（选择上一个输入法）。";
-"settings.shortcut.off" = "系统快捷键“选择上一个输入法”已关闭，切到中文时可能偶尔不生效。可以在 系统设置 → 键盘 → 键盘快捷键 → 输入法 中打开。";
+"settings.shortcut.off" = "系统快捷键“选择上一个输入法”已关闭，切到输入法时可能偶尔不生效。可以在 系统设置 → 键盘 → 键盘快捷键 → 输入法 中打开。";
 "settings.paused" = "暂停 Key Editor";
 "settings.general.header" = "通用";
 "settings.launchAtLogin" = "登录时启动";
@@ -64,7 +70,9 @@
 "welcome.permission.detail" = "让 App 能察觉你单独按了一下 Shift，并替你按下系统的切换输入法快捷键。不会记录你打的任何内容，任何数据也不会离开你的 Mac。";
 "welcome.status.allowed" = "已允许";
 "welcome.status.notYet" = "尚未允许";
-"welcome.steps.pending" = "然后在任何地方单独按一下 Shift，就能在中文和英文之间切换。随时可以从菜单栏的 ⇧ 图标暂停或退出。";
+"welcome.steps.pending" = "然后在任何地方单独按一下 Shift，就能在%@和英文之间切换。随时可以从菜单栏的 ⇧ 图标暂停或退出。";
 "welcome.steps.granted" = "单独按一下 Shift 就能切换中英文，拼音里还没上屏的字母会作为英文上屏。点按菜单栏里的 ⇧ 图标，可以更改按键、暂停、开启“登录时启动”或退出。";
+/* When the second language is not Chinese. */
+"welcome.steps.granted.other" = "单独按一下 Shift，就能在%@和英文之间切换。点按菜单栏里的 ⇧ 图标，可以更改按键、暂停、开启“登录时启动”或退出。";
 "welcome.button.settings" = "打开辅助功能设置";
 "welcome.button.done" = "完成";

@@ -57,7 +57,7 @@ struct SettingsView: View {
         Form {
             Section {
                 ForEach($store.settings.rules) { $rule in
-                    RuleRow(rule: $rule, keys: keys(for: rule)) {
+                    RuleRow(rule: $rule, keys: keys(for: rule), language: secondLanguage) {
                         store.settings.rules.removeAll { $0.id == rule.id }
                     }
                 }
@@ -88,12 +88,19 @@ struct SettingsView: View {
             Section {
                 sourcePicker(tr("settings.sources.english", "English"),
                              selection: $store.settings.englishSourceID, automatic: store.english)
-                sourcePicker(tr("settings.sources.chinese", "Chinese"),
-                             selection: $store.settings.chineseSourceID, automatic: store.chinese)
+                sourcePicker(secondLanguage, selection: $store.settings.secondSourceID, automatic: store.second)
             } header: {
                 Text(tr("settings.sources.header", "Input Sources"))
             } footer: {
-                shortcutNote
+                VStack(alignment: .leading, spacing: 4) {
+                    if store.second == nil {
+                        note(tr("settings.sources.add",
+                                "No second language found. Add an input source in System Settings → Keyboard "
+                                + "→ Text Input."))
+                    }
+                    shortcutNote
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             // Everything people need from the menu is here too: on a MacBook with a notch, macOS
@@ -117,6 +124,8 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: SettingsWindow.size.width, height: SettingsWindow.size.height)
     }
+
+    private var secondLanguage: String { Names.secondLanguage(store.second) }
 
     /// This rule's own key and every key no other rule uses.
     private func keys(for rule: Rule) -> [ModifierKey] {
@@ -147,8 +156,8 @@ struct SettingsView: View {
                     store.shortcut.displayName))
         } else {
             note(tr("settings.shortcut.off",
-                    "The system shortcut “Select the previous input source” is off, so switching to Chinese may "
-                    + "sometimes not take effect. Turn it on in System Settings → Keyboard → Keyboard Shortcuts "
+                    "The system shortcut “Select the previous input source” is off, so switching to an input method "
+                    + "may sometimes not take effect. Turn it on in System Settings → Keyboard → Keyboard Shortcuts "
                     + "→ Input Sources."))
         }
     }
@@ -165,6 +174,8 @@ struct SettingsView: View {
 private struct RuleRow: View {
     @Binding var rule: Rule
     let keys: [ModifierKey]
+    /// The second language's name, for the actions.
+    let language: String
     let remove: () -> Void
 
     var body: some View {
@@ -176,14 +187,15 @@ private struct RuleRow: View {
                 ForEach(keys, id: \.self) { Text(Names.key($0)).tag($0) }
             }
             .labelsHidden()
-            .frame(width: 170)
+            .frame(width: 160, alignment: .leading)
             Image(systemName: "arrow.right")
                 .foregroundStyle(.secondary)
             Picker("", selection: $rule.action) {
-                ForEach(SwitchAction.allCases, id: \.self) { Text(Names.action($0)).tag($0) }
+                ForEach(SwitchAction.allCases, id: \.self) { Text(Names.action($0, language: language)).tag($0) }
             }
             .labelsHidden()
-            .frame(width: 190)
+            // Wide enough for long names, as in "Switch Kurdish, Sorani/English".
+            .frame(width: 235, alignment: .leading)
             Spacer(minLength: 0)
             Button(action: remove) {
                 Image(systemName: "minus.circle")

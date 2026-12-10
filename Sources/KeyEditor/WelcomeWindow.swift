@@ -6,6 +6,7 @@ import AppKit
 @MainActor
 final class WelcomeWindow: NSObject {
     private let permission: Permission
+    private let store: SettingsStore
     private let window: NSWindow
     private let subtitleLabel = NSTextField(labelWithString: "")
     private let stepsLabel = NSTextField(wrappingLabelWithString: "")
@@ -16,8 +17,9 @@ final class WelcomeWindow: NSObject {
     private var askedMacOS = false
     private var placed = false
 
-    init(permission: Permission) {
+    init(permission: Permission, store: SettingsStore) {
         self.permission = permission
+        self.store = store
         window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 480, height: 300),
             styleMask: [.titled, .closable],
@@ -38,9 +40,10 @@ final class WelcomeWindow: NSObject {
 
     func close() { window.close() }
 
-    /// Draws the window's content into a PNG without putting it on screen (`--snapshot`).
-    func snapshot(to url: URL) {
-        update(granted: permission.isGranted)
+    /// Draws the window's content into a PNG without putting it on screen (`--snapshot`), as
+    /// it looks with or without the permission.
+    func snapshot(to url: URL, granted: Bool) {
+        update(granted: granted)
         guard let view = window.contentView else { return }
         Snapshot.save(view, to: url)
     }
@@ -207,15 +210,28 @@ final class WelcomeWindow: NSObject {
         subtitleLabel.stringValue = granted
             ? tr("welcome.subtitle.granted", "You're all set. It runs from the menu bar.")
             : tr("welcome.subtitle.pending", "One permission, then you're set.")
-        stepsLabel.stringValue = granted
-            ? tr("welcome.steps.granted",
-                "Tap Shift on its own to switch between Chinese and English. Letters still waiting in "
-                + "Pinyin go out as English. Click the ⇧ icon in the menu bar to change keys, pause, "
-                + "turn on Launch at Login or quit.")
-            : tr("welcome.steps.pending",
-                "Then tap Shift on its own, anywhere, to switch between Chinese and English. "
-                + "Pause or quit any time from the ⇧ icon in the menu bar.")
+        stepsLabel.stringValue = steps(granted: granted)
         fitWindowToContent()
+    }
+
+    private func steps(granted: Bool) -> String {
+        let second = store.second
+        let language = Names.secondLanguageInSentence(second)
+        guard granted else {
+            return tr("welcome.steps.pending",
+                "Then tap Shift on its own, anywhere, to switch between %@ and English. "
+                + "Pause or quit any time from the ⇧ icon in the menu bar.", language)
+        }
+        // Only Pinyin is known to type waiting letters out as they are (see DEVELOPING.md).
+        guard second?.language == "zh" else {
+            return tr("welcome.steps.granted.other",
+                "Tap Shift on its own to switch between %@ and English. Click the ⇧ icon in the menu "
+                + "bar to change keys, pause, turn on Launch at Login or quit.", language)
+        }
+        return tr("welcome.steps.granted",
+            "Tap Shift on its own to switch between Chinese and English. Letters still waiting in "
+            + "Pinyin go out as English. Click the ⇧ icon in the menu bar to change keys, pause, "
+            + "turn on Launch at Login or quit.")
     }
 
     /// The wording changes with the state, so keep the window as tall as its content,

@@ -11,13 +11,19 @@ see the [README](README.md).
    within the tap length, with no other modifier held and no key, click or user scroll in
    between. Momentum scrolling does not cancel a tap.
 3. A tap with an enabled rule runs its action. `SourcePicker` works out the target: toggling
-   goes from English to Chinese, and from anything else to English.
+   goes from English to the second language, and from anything else to English. The second
+   language is the source chosen in the settings; otherwise `SourcePicker.second` takes input
+   methods before layouts for other alphabets (not ASCII-capable, such as Russian), then goes
+   by the order of `Locale.preferredLanguages`, then by macOS's own order. Latin layouts such
+   as French, and the English mode of Japanese input methods, are never picked on their own.
+   Saved settings still call the second language `chinese` and `chineseSourceID`, as in 0.1.0.
 4. `Switcher` presses macOS's own **Select the previous input source** shortcut by posting
    key events at the HID level, then checks 0.25 s later that the target is selected. If not
    (possible with three or more sources), it selects the target directly. Events it posts
    carry a marker, so its own tap ignores them.
 5. Letters waiting in Pinyin's composition need nothing extra: Pinyin types them out as they
-   are when it is switched away from.
+   are when it is switched away from. What other input methods do with waiting text has not
+   been measured.
 6. Only one copy runs at a time (`OneCopy`). A second copy, say one in `build/` while the one in
    Applications runs, posts the distributed notification `org.keyeditor.app.showWindow`, which
    makes the running copy show its window, and quits. Two copies would each switch on every
@@ -48,6 +54,11 @@ These are not documented by Apple; they were measured on macOS 26.6 with Pinyin 
 5. **The shortcut is read from `com.apple.symbolichotkeys`**, entry 60 of
    `AppleSymbolicHotKeys` (`parameters` = character, key code, modifier flags). A missing entry
    means macOS's default, ⌃Space.
+6. **How macOS describes its own input sources**, read with `TISCreateInputSourceList(…, true)`,
+   which lists installed sources without enabling or selecting any. Vietnamese input modes say
+   they are ASCII-capable; Chinese, Cantonese (`yue-Hant`), Japanese kana, Korean and
+   transliteration modes say they are not. The Romaji modes of Japanese input methods say they
+   are English. Layouts for other alphabets are not ASCII-capable; Latin ones such as French are.
 
 ## Layout
 
@@ -75,7 +86,8 @@ one, builds are ad-hoc signed and the grant must be given again after every rebu
 
 Launch flags: `--welcome` forces the welcome window. `--snapshot <folder>` draws the settings
 and welcome windows into PNG files without showing anything, watching the keyboard or asking
-for permission, then quits. Add `-AppleLanguages "(zh-Hans)"` to check the Chinese text.
+for permission, then quits. Add `-AppleLanguages "(zh-Hans)"` to check the Chinese text, and
+`--second ja` (any language code, or `none`) to draw them as on a Mac with that second language.
 
 ## Releasing
 
@@ -91,7 +103,8 @@ for permission, then quits. Add `-AppleLanguages "(zh-Hans)"` to check the Chine
 
 User-facing text goes through `tr(key, english)` in `Strings.swift`. Other languages are
 `Support/<language>.lproj/Localizable.strings` files with the same keys; the menu's
-**Language** item can override the Mac's language. The Debug menu and the log stay in English.
+**Language** item can override the Mac's language. macOS names the second language ("Japanese",
+"日语") in the language that the file's `language.code` gives. The Debug menu and the log stay in English.
 Keep `README.zh-CN.md` in step with `README.md`.
 
 ## Diagnostics

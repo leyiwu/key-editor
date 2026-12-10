@@ -20,9 +20,15 @@ final class SettingsStore: NSObject, ObservableObject {
     /// Called after every change to `settings`.
     var onChange: (() -> Void)?
 
-    override init() {
+    /// `pretending` stands in for the Mac's own input sources (`--snapshot … --second`).
+    init(pretending sources: [InputSourceInfo]? = nil) {
         settings = Settings.load(from: UserDefaults.standard.data(forKey: Self.key))
         super.init()
+        if let sources {
+            self.sources = sources
+            shortcut = SystemShortcuts.selectPrevious()
+            return
+        }
         refreshSystemState()
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(enabledSourcesChanged), name: InputSources.enabledChanged,
@@ -32,7 +38,7 @@ final class SettingsStore: NSObject, ObservableObject {
 
     /// The two sides as they will be used: the chosen source, or the automatic pick.
     var english: InputSourceInfo? { SourcePicker.english(in: sources, preferred: settings.englishSourceID) }
-    var chinese: InputSourceInfo? { SourcePicker.chinese(in: sources, preferred: settings.chineseSourceID) }
+    var second: InputSourceInfo? { SourcePicker.second(in: sources, settings: settings) }
 
     func refreshSystemState() {
         sources = InputSources.enabled()
@@ -41,5 +47,13 @@ final class SettingsStore: NSObject, ObservableObject {
 
     @objc private func enabledSourcesChanged() {
         refreshSystemState()
+    }
+}
+
+extension SourcePicker {
+    /// The second language's source for these settings. Between several, the order in System
+    /// Settings → General → Language & Region decides.
+    static func second(in sources: [InputSourceInfo], settings: Settings) -> InputSourceInfo? {
+        second(in: sources, preferred: settings.secondSourceID, preferredLanguages: Locale.preferredLanguages)
     }
 }

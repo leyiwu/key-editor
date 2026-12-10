@@ -2,10 +2,14 @@ import Foundation
 
 /// What a tapped key does. The raw values are saved in the settings, so they must not change.
 public enum SwitchAction: String, CaseIterable, Codable, Sendable {
-    /// From English to Chinese, and from anything else to English.
+    /// From English to the second language, and from anything else to English.
     case toggle
     case english
-    case chinese
+    /// Saved as "chinese", its name when Chinese was the only second language.
+    case second = "chinese"
+
+    /// For the log, where "chinese" would mislead.
+    public var logName: String { self == .second ? "second" : rawValue }
 }
 
 /// One row of the key editor: tapping `key` on its own performs `action`.
@@ -32,19 +36,20 @@ public struct Settings: Codable, Equatable, Sendable {
     public var maxTapDuration: Double
     /// nil picks automatically from the enabled input sources.
     public var englishSourceID: String?
-    public var chineseSourceID: String?
+    public var secondSourceID: String?
     public var isPaused: Bool
 
     public init(rules: [Rule], maxTapDuration: Double, englishSourceID: String? = nil,
-                chineseSourceID: String? = nil, isPaused: Bool = false) {
+                secondSourceID: String? = nil, isPaused: Bool = false) {
         self.rules = rules
         self.maxTapDuration = Self.clamped(maxTapDuration)
         self.englishSourceID = englishSourceID
-        self.chineseSourceID = chineseSourceID
+        self.secondSourceID = secondSourceID
         self.isPaused = isPaused
     }
 
-    /// Either Shift, tapped on its own, switches between Chinese and English, as on Windows.
+    /// Either Shift, tapped on its own, switches between English and the second language, as
+    /// on Windows.
     public static let `default` = Settings(
         rules: [Rule(key: .leftShift), Rule(key: .rightShift)], maxTapDuration: 0.5
     )
@@ -85,7 +90,10 @@ public struct Settings: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case rules, maxTapDuration, englishSourceID, chineseSourceID, isPaused
+        case rules, maxTapDuration, englishSourceID, isPaused
+        /// The name from when Chinese was the only second language, kept so that saved settings
+        /// still load.
+        case secondSourceID = "chineseSourceID"
     }
 
     public init(from decoder: Decoder) throws {
@@ -96,7 +104,7 @@ public struct Settings: Codable, Equatable, Sendable {
             (try? container.decodeIfPresent(Double.self, forKey: .maxTapDuration)) ?? defaults.maxTapDuration
         )
         englishSourceID = try? container.decodeIfPresent(String.self, forKey: .englishSourceID)
-        chineseSourceID = try? container.decodeIfPresent(String.self, forKey: .chineseSourceID)
+        secondSourceID = try? container.decodeIfPresent(String.self, forKey: .secondSourceID)
         isPaused = (try? container.decodeIfPresent(Bool.self, forKey: .isPaused)) ?? defaults.isPaused
     }
 }

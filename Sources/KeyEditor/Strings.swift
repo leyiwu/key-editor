@@ -57,11 +57,32 @@ enum Names {
         return "\(key.symbol) \(name)"
     }
 
-    static func action(_ action: SwitchAction) -> String {
+    /// `language` is what `secondLanguage` gives.
+    static func action(_ action: SwitchAction, language: String) -> String {
         switch action {
-        case .toggle: tr("action.toggle", "Switch Chinese/English")
+        case .toggle: tr("action.toggle", "Switch %@/English", language)
         case .english: tr("action.english", "Switch to English")
-        case .chinese: tr("action.chinese", "Switch to Chinese")
+        case .second: tr("action.second", "Switch to %@", language)
         }
+    }
+
+    /// The second language, named in the interface language: "Chinese" or "中文" for Pinyin,
+    /// "Russian" or "俄语" for the Russian layout. A source without a language goes by its own
+    /// name; with no second source, or one that is English too (say Dvorak), it is "Second
+    /// Language".
+    static func secondLanguage(_ source: InputSourceInfo?) -> String {
+        languageName(source) ?? tr("language.second", "Second Language")
+    }
+
+    /// The same within a sentence, as in "between Chinese and English".
+    static func secondLanguageInSentence(_ source: InputSourceInfo?) -> String {
+        languageName(source) ?? tr("language.second.sentence", "your second language")
+    }
+
+    private static func languageName(_ source: InputSourceInfo?) -> String? {
+        guard let source, source.language != "en" else { return nil }
+        // The translation itself says which language it is in, so the name always matches the
+        // text around it.
+        return source.languageName(in: tr("language.code", "en")) ?? source.name
     }
 }
