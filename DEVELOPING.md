@@ -77,7 +77,8 @@ Requires macOS 14+ and the Swift 6 toolchain (Xcode or the Command Line Tools).
     ./scripts/test.sh
 
 `./scripts/test.sh` works with the Command Line Tools only; plain `swift test` needs full
-Xcode. `./scripts/make-icon.sh` redraws the icon.
+Xcode. `./scripts/make-icon.sh` redraws the icon. It draws each size on its own and uses no
+SF Symbols, which Apple does not allow in app icons.
 
 Builds are signed with the `CloseInMissionControl Local Signing` identity if it is in the
 keychain (Close in Mission Control's `scripts/make-signing-identity.sh` creates it), so the
